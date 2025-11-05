@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Slideshow Quiz</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            min-height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin: 20px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .header h1 {
+            color: #1f2937;
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .slide-counter {
+            font-size: 16px;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+
+        .slide {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .start-slide {
+            text-align: center;
+        }
+
+        .start-slide h2 {
+            color: #1f2937;
+            font-size: 36px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .start-slide p {
+            color: #4b5563;
+            font-size: 18px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .quiz-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            padding: 30px;
+            background: #f3f4f6;
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4f46e5;
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .question-slide {
+            text-align: left;
+        }
+
+        .question-number {
+            font-size: 18px;
+            color: #4f46e5;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 28px;
+            color: #1f2937;
+            margin-bottom: 40px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 18px;
+            color: #374151;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .option-item:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            transform: translateX(5px);
+        }
+
+        .answer-slide {
+            text-align: center;
+        }
+
+        .answer-slide .question-text {
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .correct-answer {
+            background: #dcfce7;
+            border: 3px solid #16a34a;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .correct-answer-label {
+            font-size: 16px;
+            color: #15803d;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .correct-answer-text {
+            font-size: 22px;
+            color: #166534;
+            font-weight: 700;
+        }
+
+        .explanation {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .explanation-label {
+            font-size: 14px;
+            color: #92400e;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .explanation-text {
+            font-size: 16px;
+            color: #78350f;
+            line-height: 1.5;
+        }
+
+        .true-false-answer {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .tf-option {
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            border: 3px solid transparent;
+        }
+
+        .tf-correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+
+        .tf-incorrect {
+            background: #fecaca;
+            border-color: #dc2626;
+            color: #991b1b;
+            opacity: 0.6;
+        }
+
+        .final-slide {
+            text-align: center;
+        }
+
+        .final-slide h2 {
+            color: #1f2937;
+            font-size: 36px;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .completion-message {
+            font-size: 20px;
+            color: #4b5563;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .final-stats {
+            background: #f3f4f6;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .final-stats h3 {
+            color: #1f2937;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .final-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 18px;
+        }
+
+        .final-stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .final-stat-label {
+            color: #6b7280;
+        }
+
+        .final-stat-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .emoji {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 22px;
+            }
+
+            .option-item {
+                padding: 16px 20px;
+                font-size: 16px;
+            }
+
+            .quiz-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .true-false-answer {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1 id="quiz-title">English Slideshow Quiz</h1>
+    <p id="quiz-subtitle">Navigate through questions and discover the correct answers</p>
+   </div>
+   <div class="progress-info" id="progress-info" style="display: none;"><span class="slide-counter" id="slide-counter">Slide 1 of 31</span>
+    <div class="progress-bar">
+     <div class="progress-fill" id="progress-fill"></div>
+    </div>
+   </div><!-- Start Slide -->
+   <div class="slide active" id="slide-0">
+    <div class="start-slide">
+     <div class="emoji">
+      ??
+     </div>
+     <h2>Welcome to the English Quiz!</h2>
+     <p>This interactive slideshow contains 31 questions about mail and postal vocabulary. Each question will be presented on its own slide, followed by the correct answer and explanation. Questions are shuffled randomly each time!</p>
+     <div class="quiz-stats">
+      <div class="stat-item"><span class="stat-number">31</span> <span class="stat-label">Questions</span>
+      </div>
+      <div class="stat-item"><span class="stat-number">62</span> <span class="stat-label">Slides</span>
+      </div>
+      <div class="stat-item"><span class="stat-number">~15</span> <span class="stat-label">Minutes</span>
+      </div>
+     </div>
+    </div>
+   </div><!-- Question and Answer Slides will be generated by JavaScript --> <!-- Final Slide -->
+   <div class="slide" id="slide-63">
+    <div class="final-slide">
+     <div class="emoji">
+      ??
+     </div>
+     <h2>Quiz Complete!</h2>
+     <p class="completion-message">You've successfully reviewed all 31 questions and their correct answers. Great job learning mail and postal vocabulary!</p>
+     <div class="final-stats">
+      <h3>Quiz Summary</h3>
+      <div class="final-stat-row"><span class="final-stat-label">Total Questions</span> <span class="final-stat-value">31</span>
+      </div>
+      <div class="final-stat-row"><span class="final-stat-label">Multiple Choice</span> <span class="final-stat-value">20</span>
+      </div>
+      <div class="final-stat-row"><span class="final-stat-label">True/False</span> <span class="final-stat-value">11</span>
+      </div>
+      <div class="final-stat-row"><span class="final-stat-label">Topics Covered</span> <span class="final-stat-value">Mail &amp; Postal Services</span>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="navigation"><button class="btn btn-secondary" id="prev-btn" onclick="previousSlide()" disabled> ? <span id="previous-button-text">Previous</span> </button> <button class="btn btn-primary" id="next-btn" onclick="nextSlide()"> <span id="next-button-text">Start Quiz</span> ? </button>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            quiz_title: "English Slideshow Quiz",
+            quiz_subtitle: "Navigate through questions and discover the correct answers",
+            start_button_text: "Start Quiz",
+            next_button_text: "Next",
+            previous_button_text: "Previous",
+            finish_button_text: "Finish Quiz",
+            restart_button_text: "Start Over",
+            background_color: "#4f46e5",
+            surface_color: "#ffffff",
+            text_color: "#1f2937",
+            primary_action_color: "#4f46e5",
+            secondary_action_color: "#6b7280",
+            font_family: "Segoe UI",
+            font_size: 16
+        };
+
+        // Original questions array
+        const originalQuestions = [
+            {
+                type: "multiple",
+                question: "When you group letters by destination before sending, you are __________ them.",
+                options: ["sorting", "stamping", "insuring"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "You must put a __________ on the envelope to show you have paid.",
+                options: ["postcode", "stamp", "receipt"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "The code that identifies a specific area for mail delivery is called a __________.",
+                options: ["postcode", "mail log", "courier"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "A company that delivers mail and parcels quickly is a __________.",
+                options: ["inspector", "courier", "sender"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "To know how much postage to pay, you should first __________ the parcel.",
+                options: ["sign", "weigh", "collect"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "If a package is fragile, you must __________.",
+                options: ["ignore it", "handle it with care", "drop it"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "The package didn't arrive because it didn't __________.",
+                options: ["sign the receipt", "weigh enough", "reach its destination"],
+                correct: 2
+            },
+            {
+                type: "multiple",
+                question: "You should keep a mail log to record:",
+                options: ["personal phone calls", "letters sent and received", "payments and contracts"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "When you include another document with your letter, it is an __________.",
+                options: ["enclosure", "extract", "contract"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "If you want to make sure a parcel arrives safely, you can send it by __________.",
+                options: ["domestic mail", "registered mail", "quick post"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "You must always write the correct __________ on your envelope.",
+                options: ["postcode", "postage", "weight"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "Before sealing the box, check that it is in __________.",
+                options: ["bad condition", "good condition", "strong condition"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "The package was marked as __________ because it could break easily.",
+                options: ["fragile", "insured", "domestic"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "A __________ helps protect the contents of a box from breaking.",
+                options: ["bubble wrap", "letter", "stamp"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "The post office worker had to __________ the letter to confirm it was received.",
+                options: ["sign", "stamp", "sort"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "You can __________ a parcel to make sure you get compensation if it's lost.",
+                options: ["weigh", "insure", "register"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "A letter sent inside the same country is called __________ mail.",
+                options: ["domestic", "international", "express"],
+                correct: 0
+            },
+            {
+                type: "multiple",
+                question: "The office assistant must __________ the mail every morning.",
+                options: ["sign", "collect", "weigh"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "If you send a package abroad, you're using __________ mail.",
+                options: ["domestic", "international", "internal"],
+                correct: 1
+            },
+            {
+                type: "multiple",
+                question: "A company usually keeps a __________ to control all letters and packages.",
+                options: ["mail log", "contract", "bubble wrap"],
+                correct: 0
+            },
+            {
+                type: "truefalse",
+                question: "Sorting mail means mixing letters randomly.",
+                correct: false,
+                explanation: "It means organizing mail by destination or category."
+            },
+            {
+                type: "truefalse",
+                question: "Registered mail can be tracked during delivery.",
+                correct: true,
+                explanation: "It's recorded and often needs a signature."
+            },
+            {
+                type: "truefalse",
+                question: "You should never write your postcode on an envelope.",
+                correct: false,
+                explanation: "The postcode is essential for correct delivery."
+            },
+            {
+                type: "truefalse",
+                question: "Domestic mail is sent to another country.",
+                correct: false,
+                explanation: "It is sent within the same country."
+            },
+            {
+                type: "truefalse",
+                question: "The sender is the person who receives the letter.",
+                correct: false,
+                explanation: "The sender sends, and the recipient receives."
+            },
+            {
+                type: "truefalse",
+                question: "A courier delivers packages to different places.",
+                correct: true,
+                explanation: "It's a person or company that transports mail."
+            },
+            {
+                type: "truefalse",
+                question: "Bubble wrap is used to decorate boxes.",
+                correct: false,
+                explanation: "It's used to protect fragile items."
+            },
+            {
+                type: "truefalse",
+                question: "Postage is the money paid to send mail.",
+                correct: true,
+                explanation: "You pay it depending on weight and distance."
+            },
+            {
+                type: "truefalse",
+                question: "Fragile means something strong and solid.",
+                correct: false,
+                explanation: "It means something easy to break."
+            },
+            {
+                type: "truefalse",
+                question: "Handle with care means to be gentle when carrying something.",
+                correct: true,
+                explanation: "It's a warning for fragile or delicate objects."
+            },
+            {
+                type: "truefalse",
+                question: "You should keep packages away from heat to prevent damage.",
+                correct: true,
+                explanation: "Heat can melt or deform materials."
+            }
+        ];
+
+        // Shuffle function
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Shuffle the questions
+        const questions = shuffleArray(originalQuestions);
+
+        let currentSlide = 0;
+        const totalSlides = (questions.length * 2) + 2; // questions + answers + start + end
+
+        function generateSlides() {
+            const container = document.querySelector('.container');
+            const finalSlide = document.getElementById('slide-63');
+            
+            questions.forEach((question, index) => {
+                // Question slide
+                const questionSlide = document.createElement('div');
+                questionSlide.className = 'slide';
+                questionSlide.id = `slide-${(index * 2) + 1}`;
+                
+                if (question.type === 'multiple') {
+                    questionSlide.innerHTML = `
+                        <div class="question-slide">
+                            <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                            <div class="question-text">${question.question}</div>
+                            <ul class="options-list">
+                                ${question.options.map((option, i) => 
+                                    `<li class="option-item">${String.fromCharCode(65 + i)}) ${option}</li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else {
+                    questionSlide.innerHTML = `
+                        <div class="question-slide">
+                            <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                            <div class="question-text">${question.question}</div>
+                            <ul class="options-list">
+                                <li class="option-item">? True</li>
+                                <li class="option-item">? False</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Answer slide
+                const answerSlide = document.createElement('div');
+                answerSlide.className = 'slide';
+                answerSlide.id = `slide-${(index * 2) + 2}`;
+                
+                if (question.type === 'multiple') {
+                    answerSlide.innerHTML = `
+                        <div class="answer-slide">
+                            <div class="question-text">${question.question}</div>
+                            <div class="correct-answer">
+                                <div class="correct-answer-label">? Correct Answer:</div>
+                                <div class="correct-answer-text">${String.fromCharCode(65 + question.correct)}) ${question.options[question.correct]}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    answerSlide.innerHTML = `
+                        <div class="answer-slide">
+                            <div class="question-text">${question.question}</div>
+                            <div class="true-false-answer">
+                                <div class="tf-option ${question.correct ? 'tf-correct' : 'tf-incorrect'}">? True</div>
+                                <div class="tf-option ${!question.correct ? 'tf-correct' : 'tf-incorrect'}">? False</div>
+                            </div>
+                            ${question.explanation ? `
+                                <div class="explanation">
+                                    <div class="explanation-label">?? Explanation:</div>
+                                    <div class="explanation-text">${question.explanation}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                container.insertBefore(questionSlide, finalSlide);
+                container.insertBefore(answerSlide, finalSlide);
+            });
+        }
+
+        function updateSlide() {
+            // Hide all slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show current slide
+            const currentSlideElement = document.getElementById(`slide-${currentSlide}`);
+            if (currentSlideElement) {
+                currentSlideElement.classList.add('active');
+            }
+
+            // Update progress
+            const progressInfo = document.getElementById('progress-info');
+            const slideCounter = document.getElementById('slide-counter');
+            const progressFill = document.getElementById('progress-fill');
+
+            if (currentSlide === 0) {
+                progressInfo.style.display = 'none';
+            } else {
+                progressInfo.style.display = 'flex';
+                slideCounter.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+                progressFill.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+            }
+
+            // Update navigation buttons
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextButtonText = document.getElementById('next-button-text');
+
+            prevBtn.disabled = currentSlide === 0;
+
+            if (currentSlide === 0) {
+                nextButtonText.textContent = defaultConfig.start_button_text;
+            } else if (currentSlide === totalSlides - 1) {
+                nextButtonText.textContent = defaultConfig.restart_button_text;
+            } else {
+                nextButtonText.textContent = defaultConfig.next_button_text;
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+            } else {
+                currentSlide = 0; // Restart
+            }
+            updateSlide();
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        async function onConfigChange(config) {
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif';
+            const baseSize = config.font_size || defaultConfig.font_size;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${backgroundColor}dd 100%)`;
+
+            document.querySelector('.container').style.background = surfaceColor;
+
+            const allText = document.querySelectorAll('h1, h2, h3, p, .question-text, .option-item, .correct-answer-text, .explanation-text');
+            allText.forEach(el => {
+                el.style.color = textColor;
+            });
+
+            document.querySelector('.header h1').style.fontSize = `${baseSize * 2}px`;
+            document.querySelector('.header p').style.fontSize = `${baseSize * 1.125}px`;
+            document.querySelectorAll('.question-text').forEach(el => {
+                el.style.fontSize = `${baseSize * 1.75}px`;
+            });
+            document.querySelectorAll('.option-item').forEach(el => {
+                el.style.fontSize = `${baseSize * 1.125}px`;
+            });
+
+            document.querySelectorAll('.btn-primary').forEach(btn => {
+                btn.style.background = `linear-gradient(135deg, ${primaryActionColor} 0%, ${primaryActionColor}dd 100%)`;
+            });
+
+            document.querySelectorAll('.btn-secondary').forEach(btn => {
+                btn.style.color = secondaryActionColor;
+            });
+
+            document.getElementById('quiz-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+            document.getElementById('quiz-subtitle').textContent = config.quiz_subtitle || defaultConfig.quiz_subtitle;
+            document.getElementById('previous-button-text').textContent = config.previous_button_text || defaultConfig.previous_button_text;
+            
+            const nextButtonText = document.getElementById('next-button-text');
+            if (currentSlide === 0) {
+                nextButtonText.textContent = config.start_button_text || defaultConfig.start_button_text;
+            } else if (currentSlide === totalSlides - 1) {
+                nextButtonText.textContent = config.restart_button_text || defaultConfig.restart_button_text;
+            } else {
+                nextButtonText.textContent = config.next_button_text || defaultConfig.next_button_text;
+            }
+        }
+
+        // Initialize
+        generateSlides();
+        updateSlide();
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || defaultConfig.font_family,
+                        set: (value) => {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || defaultConfig.font_size,
+                        set: (value) => {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+                    ["quiz_subtitle", config.quiz_subtitle || defaultConfig.quiz_subtitle],
+                    ["start_button_text", config.start_button_text || defaultConfig.start_button_text],
+                    ["next_button_text", config.next_button_text || defaultConfig.next_button_text],
+                    ["previous_button_text", config.previous_button_text || defaultConfig.previous_button_text],
+                    ["finish_button_text", config.finish_button_text || defaultConfig.finish_button_text],
+                    ["restart_button_text", config.restart_button_text || defaultConfig.restart_button_text]
+                ])
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999f546147e6ec93',t:'MTc2MjM3NjkzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
